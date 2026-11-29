@@ -1,3 +1,9 @@
+const link = (href: string, text: string) => (
+  <a href={href} target="_blank" rel="noreferrer">
+    {text}
+  </a>
+);
+
 export const About = () => {
   return (
     <div class="about-tab">
@@ -9,114 +15,163 @@ export const About = () => {
           they are now reaching the limits of their ability to absorb heat and CO₂ without
           triggering climate "tipping points." Increased ocean temperatures affect coral reefs,
           change how ocean currents flow, and provide more energy for hurricanes and typhoons.
-          Monitoring ocean temperatures is an important part of climate science;
+          Monitoring ocean and air temperatures is an important part of climate science;
           this application lets everyone peer into that data
           and see what's happening across the globe and across time.
         </p>
         <p>
-          This application visualizes daily global temperature data from two
-          independent climate-data sources: NOAA's <strong>OISST</strong>
-          (Optimally Interpolated Sea Surface Temperature) — sea-surface
-          temperatures only — and ECMWF's <strong>ERA5</strong> reanalysis,
-          which adds 2 m air temperature over land. Use the source toggle in
-          the header to switch between them. Within each source you can view
-          absolute temperatures or (for OISST) the temperature anomaly —
-          the deviation from the long-term average for that date and location —
-          to see how ocean temperatures are changing over time.
+          It shows daily sea-surface and 2 m air temperatures from three
+          sources, as actual temperatures or as anomalies: the difference from
+          the long-term average for that place and time of year. The{' '}
+          <strong>Globe</strong> tab maps one day at a time on a 3D globe; the{' '}
+          <strong>Trends</strong> tab plots regional averages for every year
+          on a single January–December axis, so this year can be compared with
+          all the others. You should be able to see El Niño and La Niña phases
+          forming and dissipating in the tropical Pacific, the tracks of
+          hurricanes and typhoons, and marine heat waves, as well as the
+          steady climb of the yearly curves.
         </p>
+
+        <h3 style="margin-top: 1.8em">Choosing what to show</h3>
         <p>
-          You can see the current state of warming of the global sea surface temperatures,
-          and focus on any region of interest. Use the mouse and wheel or touchpad
-          to zoom and pan. You should be able to see El Niño and La Niña phases forming and
-          dissipating over time in the tropical Pacific, as well as the impact of hurricanes
-          and typhoons and other phenomena.
+          Click the current-view button in the header, or the{' '}
+          <strong>Datasets</strong> button, to open the Datasets
+          panel. Its grid shows every source (rows) against what it offers:
+          sea-surface temperature, and air temperature as a daily mean, maximum
+          or minimum. Click any filled cell to switch; hover over an empty one
+          to see why that source can't show it. The <strong>Anomaly</strong>{' '}
+          checkbox switches between actual temperatures and anomalies, and the
+          baseline menu next to it picks the reference period (see{' '}
+          <a href="#baselines">Anomaly baselines</a> below). The choice applies
+          to both the Globe and the Trends tab.
         </p>
-        <p>
-          Note that in the anomaly dataset, the warm side of the color map
-          goes more than twice as far from 0°C as the cold side.
-          Due to global warming, the warmest sea surface temp anomalies are now well
-          over double the coldest ones.
-        </p>
-        <p>
-          <strong>Features:</strong>
-        </p>
+
+        <h3 style="margin-top: 1.8em">Data sources</h3>
         <ul>
-          <li>Interactive 3D globe showing global ocean temperatures</li>
-          <li>Shows absolute temperature and temp anomalies</li>
-          <li>View historical data by date</li>
-          <li>Animate through time to see temperature trends</li>
-          <li>Auto-rotate and zoom via interactive camera controls</li>
-          <li>Horizontal mouse wheel to rotate the globe left/right</li>
+          <li>
+            <strong>NOAA OISST</strong> (Optimum Interpolation Sea Surface
+            Temperature, v2.1): daily 0.25° sea-surface temperature, blended
+            from satellite, ship and buoy observations. It is about two days
+            behind real time. Each day is published as preliminary first and
+            replaced by a final version about two weeks later; the Trends tab
+            draws preliminary days as a dotted line.{' '}
+            {link(
+              'https://www.ncei.noaa.gov/products/climate-data-records/sea-surface-temperature-optimum-interpolation',
+              'About OISST',
+            )}
+            .
+          </li>
+          <li>
+            <strong>ECMWF ERA5</strong>: the Copernicus global reanalysis,
+            which combines observations with a weather model to reconstruct
+            the atmosphere and ocean surface consistently since 1940. We use
+            its daily (24-hour UTC) mean sea-surface and 2 m air temperature,
+            regridded to OISST's 0.25° grid so the two are directly
+            comparable. It is about six days behind real time, and its
+            consistency over decades makes it the best choice for long-term
+            trends.{' '}
+            {link(
+              'https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels',
+              'About ERA5',
+            )}
+            .
+          </li>
+          <li>
+            <strong>NOAA GFS</strong> (Global Forecast System): NOAA's
+            operational weather model, used here for the most recent days. We
+            take its 0.25° 2 m air temperature every three hours across each
+            UTC day and reduce it to the daily mean, maximum and minimum. GFS
+            is updated within hours, but the model is upgraded from time to
+            time, so its record isn't consistent over many years; use ERA5 for
+            long-term trends. GFS has no sea-surface temperature.{' '}
+            {link('https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast', 'About GFS')}
+            .
+          </li>
+        </ul>
+        <p>
+          The globe has maps from January 2024 on. The Trends graphs reach
+          further back: OISST and ERA5 from 1982, GFS from March 2021. An open-source
+          pipeline downloads each source every night, computes the anomalies
+          and regional averages, and publishes the results; this site reads
+          them directly.
+        </p>
+
+        <h3 style="margin-top: 1.8em">The Globe tab</h3>
+        <ul>
+          <li>Drag to rotate, and scroll, pinch or use the touchpad to zoom</li>
+          <li>Horizontal scrolling rotates the globe left and right</li>
+          <li>
+            Pick a date with the slider at the bottom, or press play to animate
+            through time. The <strong>Options</strong> panel has the playback
+            speed, a loop start date, and auto-rotation.
+          </li>
           <li>
             Click any point on the globe to read its coordinates, place name,
-            and every source's value there for the current date, exact to
-            0.01 °C for the 0.25° grid cell. Place names come from bundled Natural Earth outlines, refined for
-            land points by{' '}
+            and every source's value there for the current date, to 0.01 °C
+            for the 0.25° grid cell. Place names come from bundled Natural
+            Earth outlines, refined for land points by{' '}
             <a href="https://www.bigdatacloud.com/" target="_blank" rel="noopener noreferrer">
               BigDataCloud
             </a>
-            's free reverse geocoder — which receives the clicked coordinates.
+            's free reverse geocoder, which receives the clicked coordinates.
           </li>
           <li>
-            <strong>Keyboard Shortcuts (Globe tab):</strong>
+            <strong>Copy share link</strong> (in Options) copies a link that
+            reproduces the exact view, date and animation.
+          </li>
+          <li>
+            <strong>Save movie</strong> (in Options) saves the animation as an
+            MP4 file, in browsers that support WebCodecs (Chrome, Edge, Safari
+            16.4+).
+          </li>
+          <li>
+            <strong>Keyboard shortcuts:</strong>
             <ul style="margin-top: 0.5em;">
-              <li><strong>Spacebar</strong> — Play/Pause animation</li>
-              <li><strong>Left/Right Arrows</strong> — Navigate backward/forward one day</li>
-              <li><strong>R</strong> — Toggle auto-rotation on/off</li>
-              <li><strong>A</strong> — Toggle Actual / Anomaly (hold to peek, release to snap back)</li>
-              <li><strong>V</strong> — Switch variable (sea / air temperature)</li>
-              <li><strong>S</strong> — Switch data source (OISST / ERA5)</li>
-              <li><strong>L</strong> — Loop playback from the current date (press again to clear)</li>
-              <li><strong>Esc</strong> — Close the point readout</li>
-              <li><strong>?</strong> — Open this About tab</li>
+              <li><strong>Spacebar</strong>: play/pause the animation</li>
+              <li><strong>Left/Right arrows</strong>: go back or forward one day</li>
+              <li><strong>A</strong>: toggle actual/anomaly (hold to peek, release to snap back)</li>
+              <li><strong>V</strong>: switch variable (sea / air temperature)</li>
+              <li>
+                <strong>S</strong>: switch to the next source for this variable
+                (OISST/ERA5 for sea, ERA5/GFS for air)
+              </li>
+              <li><strong>R</strong>: toggle auto-rotation</li>
+              <li><strong>L</strong>: loop playback from the current date (press again to clear)</li>
+              <li><strong>Esc</strong>: close the point readout</li>
+              <li><strong>?</strong>: open this About tab</li>
             </ul>
           </li>
         </ul>
         <p>
-          <strong>Data Sources:</strong>
-        </p>
-        <ul>
-          <li>
-            <strong>NOAA OISST</strong> — daily 0.25° gridded sea-surface
-            temperatures, blended from satellite + buoy observations. Used
-            for the SST and Anomaly views.{' '}
-            <a
-              href="https://www.ncei.noaa.gov/products/climate-data-records/sea-surface-temperature-optimum-interpolation"
-              target="_blank"
-              rel="noreferrer"
-            >
-              About OISST
-            </a>.
-          </li>
-          <li>
-            <strong>ECMWF ERA5</strong> — global atmospheric reanalysis at
-            0.25° resolution. We pull SST and 2 m air temperature at 12:00 UTC
-            daily and resample onto the OISST grid so the two sources are
-            directly comparable.{' '}
-            <a
-              href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels"
-              target="_blank"
-              rel="noreferrer"
-            >
-              About ERA5
-            </a>.
-          </li>
-        </ul>
-        <p>
-          Both feeds are processed by the upstream climate-data pipeline and
-          hosted on AWS S3. The color maps go from cold (blue/purple) to warm
-          (orange/red and beyond); each dataset has its own appropriate range.
+          The color scales run from cold (blues and purples) to warm (yellow,
+          orange, red and beyond), with a range suited to each dataset. On the
+          sea-surface anomaly maps, the warm side reaches +7 °C but the cold
+          side only −3 °C: warming has made the warmest anomalies more than
+          twice as large as the coldest.
         </p>
 
-        <h3 style="margin-top: 1.8em">Regions on the Trends tab</h3>
+        <h3 style="margin-top: 1.8em">The Trends tab</h3>
         <p>
-          The Trends tab lets you explore time series for ten regions: a global
-          ocean average (60°S–60°N), the tropics (±23.5°), each hemisphere, the
-          Niño 3.4 box used in ENSO indices, and the five major ocean basins.
-          Air temperature also has a whole-globe average (pole to pole, from
-          2014 on), comparable to the global figures Copernicus publishes; sea
-          surface temperature has none, since the polar oceans are mostly sea
-          ice.
+          <strong>Single</strong> view shows one region with a line for each
+          year, the latest year on top. Hover to read the nearest year's
+          value; click a line to highlight that year (click again to clear).
+          The chart marks the all-time record and the latest reading. Scroll
+          inside the chart, or drag the slider beneath it, to zoom in on part
+          of the year; shift-scroll pans, and on a touchscreen you can pinch.{' '}
+          <strong>Grid</strong> view shows small charts for every region at
+          once; click one to open it in Single view.
+        </p>
+
+        <h3 style="margin-top: 1.8em">Regions</h3>
+        <p>
+          The Trends tab covers ten regions: a near-global average (60°S–60°N),
+          the tropics (±23.5°), each hemisphere (equator to 60°), the Niño 3.4 box used in ENSO
+          indices, and the five major ocean basins. Sea-surface averages
+          include only ocean; air-temperature averages include land too, apart
+          from the ocean basins. Air temperature also has a whole-globe average
+          (pole to pole, from 2014 on), comparable to the global figures
+          Copernicus publishes. Sea-surface temperature has none, since the
+          polar oceans are mostly sea ice.
         </p>
         <img
           src="/regions-map.png"
@@ -136,36 +191,38 @@ export const About = () => {
           more than cells near the poles, in proportion to the area each grid
           cell actually covers on Earth).
         </p>
-        <h3 style="margin-top: 1.8em">Anomaly baselines</h3>
+
+        <h3 id="baselines" style="margin-top: 1.8em">Anomaly baselines</h3>
         <p>
-          An anomaly is the difference from the long-term average for the same
-          place and time of year. The Anomaly selector in the Datasets panel
-          picks the reference period, for the globe and the graphs alike:
+          The baseline menu in the Datasets panel picks the period anomalies
+          are measured against, for the globe and the graphs alike:
         </p>
         <ul>
           <li>
-            <strong>1971–2000</strong> — OISST's published anomaly (NOAA's own
-            climatology), and an ERA5 climatology for ERA5 and GFS.
+            <strong>1971–2000</strong>: NOAA's own climatology for OISST, and an
+            ERA5 climatology for ERA5 and GFS. GFS anomalies use ERA5's because
+            GFS has no long, consistent record of its own; this also keeps the
+            two directly comparable.
           </li>
           <li>
-            <strong>1991–2020</strong> — the current WMO climate normal, from
+            <strong>1991–2020</strong>: the current WMO climate normal, from
             NOAA's OISST climatologies for OISST and ERA5 monthly means for
             ERA5 and GFS.
           </li>
           <li>
-            <strong>Pre-industrial (1850–1900)</strong> — the IPCC reference
+            <strong>Pre-industrial (1850–1900)</strong>: the IPCC reference
             for warming targets such as 1.5 °C. No satellite or reanalysis
             record reaches that far back, so each source's 1991–2020 anomaly is
             shifted by the 1991–2020 vs. 1850–1900 difference from long-record
             reconstructions: the average of{' '}
-            <a href="https://berkeleyearth.org/data/" target="_blank" rel="noreferrer">Berkeley Earth</a>,{' '}
-            <a href="https://www.metoffice.gov.uk/hadobs/hadcrut5/" target="_blank" rel="noreferrer">HadCRUT5</a>{' '}
+            {link('https://berkeleyearth.org/data/', 'Berkeley Earth')},{' '}
+            {link('https://www.metoffice.gov.uk/hadobs/hadcrut5/', 'HadCRUT5')}{' '}
             and{' '}
-            <a href="https://www.ncei.noaa.gov/products/land-based-station/noaa-global-temp" target="_blank" rel="noreferrer">NOAAGlobalTemp</a>{' '}
+            {link('https://www.ncei.noaa.gov/products/land-based-station/noaa-global-temp', 'NOAAGlobalTemp')}{' '}
             for air temperature (the three Copernicus uses), and of{' '}
-            <a href="https://www.ncei.noaa.gov/products/extended-reconstructed-sst" target="_blank" rel="noreferrer">ERSSTv6</a>{' '}
+            {link('https://www.ncei.noaa.gov/products/extended-reconstructed-sst', 'ERSSTv6')}{' '}
             and{' '}
-            <a href="https://psl.noaa.gov/data/gridded/data.cobe2.html" target="_blank" rel="noreferrer">COBE-SST2</a>{' '}
+            {link('https://psl.noaa.gov/data/gridded/data.cobe2.html', 'COBE-SST2')}{' '}
             for sea-surface temperature.
           </li>
         </ul>
@@ -179,36 +236,24 @@ export const About = () => {
           globally (early ship measurements are a known source of bias). Over
           the ocean, the air-temperature shift comes from blended records that
           use sea-surface temperature there, which the IPCC puts within 10% of
-          true air-temperature warming. Our "Global" region spans 60°S–60°N,
-          so its figures won't exactly match whole-planet numbers such as
-          Copernicus's. The full method, datasets, math, and validation are
+          true air-temperature warming. To compare with whole-planet figures
+          such as Copernicus's, use the whole-globe region rather than the
+          60°S–60°N one. The full method, datasets, math, and validation are
           documented{' '}
-          <a
-            href="https://github.com/garyo/sea-surface-temp-viz/blob/main/doc/baselines.md"
-            target="_blank"
-            rel="noreferrer"
-          >
-            here
-          </a>.
+          {link('https://github.com/garyo/sea-surface-temp-viz/blob/main/doc/baselines.md', 'here')}
+          .
         </p>
+
         <p>
           This is an open-source project under the MIT license.<br />
-          Data generator:{' '}
-          <a href="https://github.com/garyo/sea-surface-temp-viz" target="_blank" rel="noreferrer">
-            View source code on GitHub
-          </a>
+          Data pipeline:{' '}
+          {link('https://github.com/garyo/sea-surface-temp-viz', 'View source code on GitHub')}
           <br />
-          This 3D Globe viewer:{' '}
-          <a href="https://github.com/garyo/globe-viz" target="_blank" rel="noreferrer">
-            View source code on GitHub
-          </a>
+          This viewer:{' '}
+          {link('https://github.com/garyo/globe-viz', 'View source code on GitHub')}
         </p>
         <p style="font-size: 0.9rem; margin-top: 20px;">
-          Created by{' '}
-          <a href="https://oberbrunner.com" target="_blank" rel="noreferrer">
-            Gary Oberbrunner
-          </a>
-          , © 2025
+          Created by {link('https://oberbrunner.com', 'Gary Oberbrunner')}, © 2025–2026
         </p>
       </div>
     </div>

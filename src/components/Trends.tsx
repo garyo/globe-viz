@@ -1280,14 +1280,14 @@ export const Trends = () => {
         <Show
           when={appState.trendsMode === 'single'}
           fallback={
-            <span>Click any region to expand. Use the Source, Variable and Anomaly toggles in the header to switch between OISST/ERA5, SST/2 m air temp, and raw vs. anomaly.</span>
+            <span>Click any region to expand. Click the dataset button in the header to change source, variable, anomaly or baseline.</span>
           }
         >
           <span>Hover the chart to read the nearest year's value. Click any line to highlight
           that year (click again to clear). Drag the slider
           below the chart to zoom in time of year. Scroll inside the chart to zoom; shift-scroll
-          to pan; pinch to zoom and pan together on a touchscreen. Use the Source and Dataset
-          toggles in the header to switch between OISST/ERA5 and their available datasets.</span>
+          to pan; pinch to zoom and pan together on a touchscreen. Click the dataset button in the
+          header to change source, variable, anomaly or baseline.</span>
         </Show>
       </div>
     </div>
