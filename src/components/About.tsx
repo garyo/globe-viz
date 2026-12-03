@@ -205,9 +205,12 @@ export const About = () => {
             two directly comparable.
           </li>
           <li>
-            <strong>1991–2020</strong>: the current WMO climate normal, from
-            NOAA's OISST climatologies for OISST and ERA5 monthly means for
-            ERA5 and GFS.
+            <strong>1991–2020</strong>: the current WMO climate normal. For
+            the graphs, each region's 1991–2020 daily climatology is built from
+            that region's own daily averages the way Copernicus builds its
+            ERA5 one, so the whole-globe ERA5 anomalies match Copernicus's
+            Climate Pulse to about 0.001 °C. OISST uses NOAA's own 1991–2020
+            climatology.
           </li>
           <li>
             <strong>Pre-industrial (1850–1900)</strong>: the IPCC reference
@@ -223,17 +226,26 @@ export const About = () => {
             {link('https://www.ncei.noaa.gov/products/extended-reconstructed-sst', 'ERSSTv6')}{' '}
             and{' '}
             {link('https://psl.noaa.gov/data/gridded/data.cobe2.html', 'COBE-SST2')}{' '}
-            for sea-surface temperature.
+            for sea-surface temperature. Where a reconstruction has no
+            early observations (mostly near the poles), it is held to its own
+            producers' published global average rather than to another
+            dataset's estimate.
           </li>
         </ul>
         <p>
           Each baseline shifts a region's curve by an amount that varies
-          smoothly through the year but is the same every year, so it changes
-          the zero line, not the shape. The pre-industrial shift is an
-          estimate: observations before 1900 were sparse, especially in the
-          Southern Hemisphere and polar oceans, so it's smoothed to scales of
-          roughly 500 km, and the reconstructions disagree by about 0.1 °C
-          globally (early ship measurements are a known source of bias). Over
+          through the year but is the same every year, so it changes the zero
+          line, not the shape. The globe uses a smoothed version of the same
+          shift for each map cell, so a region's average read off the globe
+          can differ from its graph by a few hundredths of a degree, and
+          by up to about a degree for air temperature over the polar oceans
+          at the sharp turns of their seasons; the graphs are exact. The
+          pre-industrial shift is an estimate: observations before 1900 were
+          sparse, especially in the Southern Hemisphere and polar oceans, so
+          it's smoothed to scales of roughly 500 km, and the reconstructions
+          disagree by 0.1–0.2 °C globally depending on the month (early ship
+          measurements are a known source of bias), and by over 1 °C over the
+          Southern Ocean, where almost nothing was measured. Over
           the ocean, the air-temperature shift comes from blended records that
           use sea-surface temperature there, which the IPCC puts within 10% of
           true air-temperature warming. To compare with whole-planet figures

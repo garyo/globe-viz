@@ -5,9 +5,12 @@ import { BUCKET_URL } from './assets';
 export interface DatasetSeries {
   dates: string[];   // 'YYYY-MM-DD'
   values: number[];  // parallel to dates
-  // Anomaly datasets only: per alternative baseline, seasonal coefficients
-  // [a0, a1, b1, a2, b2] (°C) of the offset to add to these 1971–2000 values;
-  // see seasonalOffset().
+  // Anomaly datasets only: per alternative baseline, the offset (°C) to add to
+  // these 1971–2000 values on each leap-aligned day of year (366 entries; see
+  // leapAlignedDayOfYear()). Exact for 1991–2020; see withBaseline().
+  baseline_daily_offsets?: Partial<Record<BaselineId, number[]>>;
+  // The same offsets as seasonal coefficients [a0, a1, b1, a2, b2] (°C), from
+  // payloads exported before the daily tables; see seasonalOffset().
   baseline_offsets?: Partial<Record<BaselineId, number[]>>;
 }
 

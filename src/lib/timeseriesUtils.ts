@@ -60,8 +60,9 @@ export function yearFraction(doy: number): number {
 /**
  * A baseline offset on a given day from its seasonal coefficients
  * [a0, a1, b1, a2, b2]: a0 + a1·cos 2πτ + b1·sin 2πτ + a2·cos 4πτ + b2·sin 4πτ.
- * The globe shader evaluates the same formula per pixel (see
- * sea-surface-temp-viz/doc/baselines.md §3.4).
+ * The globe shader evaluates the same formula per pixel; the graphs use it only
+ * for payloads that predate the daily tables (see
+ * sea-surface-temp-viz/doc/baselines.md).
  */
 export function seasonalOffset(coefficients: number[], doy: number): number {
   const angle = 2 * Math.PI * yearFraction(doy);
@@ -82,9 +83,18 @@ export interface BaselinedSeries {
 
 const rebaselined = new WeakMap<DatasetSeries, Map<BaselineId, DatasetSeries>>();
 
-/** `series` re-measured against `baseline` by adding its monthly offsets. */
+/** The offset to add on each leap-aligned day of year to re-baseline `series`. */
+function dailyOffsets(series: DatasetSeries, baseline: BaselineId): number[] | undefined {
+  if (baseline === REFERENCE_BASELINE) return undefined;
+  const daily = series.baseline_daily_offsets?.[baseline];
+  if (daily) return daily;
+  const coefficients = series.baseline_offsets?.[baseline];
+  return coefficients && Array.from({ length: 366 }, (_, doy) => seasonalOffset(coefficients, doy));
+}
+
+/** `series` re-measured against `baseline` by adding its daily offsets. */
 export function withBaseline(series: DatasetSeries, baseline: BaselineId): BaselinedSeries {
-  const offsets = baseline === REFERENCE_BASELINE ? undefined : series.baseline_offsets?.[baseline];
+  const offsets = dailyOffsets(series, baseline);
   if (!offsets) return { series, baseline: REFERENCE_BASELINE };
 
   let byBaseline = rebaselined.get(series);
@@ -94,7 +104,7 @@ export function withBaseline(series: DatasetSeries, baseline: BaselineId): Basel
     shifted = {
       dates: series.dates,
       values: series.values.map(
-        (v, i) => v + seasonalOffset(offsets, leapAlignedDayOfYear(series.dates[i])),
+        (v, i) => v + offsets[leapAlignedDayOfYear(series.dates[i])],
       ),
     };
     byBaseline.set(baseline, shifted);
