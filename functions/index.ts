@@ -4,8 +4,9 @@
  * Crawlers don't run the SPA, so the only thing they see is this page's static
  * <meta> tags. For each request to `/`, point og:image (and the title,
  * description and alt text that go with it) at the card the data pipeline
- * pre-rendered for the link's `src`/`ds`/`region`, e.g.
- * `?tab=trends&src=oisst&ds=anom&region=nino_3_4` → `oisst-anom-nino_3_4.jpg`.
+ * pre-rendered for the link's `src`/`ds`/`region`/`base`, e.g.
+ * `?tab=trends&src=oisst&ds=anom&region=nino_3_4` → `oisst-anom-nino_3_4.jpg`,
+ * and with `&base=preindustrial` → `oisst-anom-nino_3_4-preindustrial.jpg`.
  * The cards and their text are listed in `og/manifest.json`, which
  * sea-surface-temp-viz/export_og_cards.py rewrites nightly.
  *
@@ -34,13 +35,24 @@ const OG_BASE = 'https://climate-change-assets.s3.amazonaws.com/sea-surface-temp
 const DEFAULT_CARD = 'oisst-anom-global';
 const MANIFEST_TIMEOUT_MS = 1500;
 
-/** Candidate card keys for a URL, most specific first. */
+/**
+ * Candidate card keys for a URL, most specific first. Anomaly cards against a
+ * baseline other than the default 1971–2000 carry it as a suffix, matching
+ * the `base` param the app adds only for those.
+ */
 function cardKeys(params: URLSearchParams): string[] {
   const src = params.get('src');
   const ds = params.get('ds');
   if (!src || !ds) return [DEFAULT_CARD];
-  const region = params.get('region') ?? 'global';
-  return [`${src}-${ds}-${region}`, `${src}-${ds}-global`, DEFAULT_CARD];
+  const base = params.get('base');
+  const regions = [params.get('region') ?? 'global', 'global'];
+  return [
+    ...regions.flatMap((region) => {
+      const key = `${src}-${ds}-${region}`;
+      return base ? [`${key}-${base}`, key] : [key];
+    }),
+    DEFAULT_CARD,
+  ];
 }
 
 async function fetchManifest(base: string): Promise<Manifest | null> {
