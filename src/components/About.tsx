@@ -169,7 +169,7 @@ export const About = () => {
           indices, and the five major ocean basins. Sea-surface averages
           include only ocean; air-temperature averages include land too, apart
           from the ocean basins. Air temperature also has a whole-globe average
-          (pole to pole, from 2014 on), comparable to the global figures
+          (pole to pole), comparable to the global figures
           Copernicus publishes. Sea-surface temperature has none, since the
           polar oceans are mostly sea ice.
         </p>
