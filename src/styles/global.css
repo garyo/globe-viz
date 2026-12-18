@@ -46,6 +46,7 @@
     --year-prev: #ff9933;
     --year-prev2: #44bb77;
     --year-record: #ffffff;
+    --new-record: #ff6b6b;
 
     --chart-axis: rgba(255, 255, 255, 0.45);
     --chart-grid: rgba(255, 255, 255, 0.08);
@@ -97,6 +98,7 @@
     --year-prev: #ff8000;
     --year-prev2: #0a9b3c;
     --year-record: #000000;
+    --new-record: #a50f15;
 
     --chart-axis: rgba(0, 0, 0, 0.45);
     --chart-grid: rgba(0, 0, 0, 0.06);
@@ -944,6 +946,11 @@ body[data-trends-mode="grid"] .trends-grid-view { display: block; }
     font-variant-numeric: tabular-nums;
     color: var(--text-secondary);
     font-size: 0.78rem;
+}
+
+.trends-grid-value--record {
+    color: var(--new-record);
+    font-weight: 700;
 }
 
 .trends-grid-cell-body {

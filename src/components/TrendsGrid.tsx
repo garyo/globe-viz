@@ -1,7 +1,13 @@
 import { For, Show, createMemo, createResource } from 'solid-js';
 import { appState, setAppState, saveState, anomalyOf, type DatasetId } from '../stores/appState';
 import { fetchTimeseries, type TimeseriesPayload } from '../lib/data/timeseries';
-import { byRegionOrder, readThemeColors, regionHasDataset, withBaseline } from '../lib/timeseriesUtils';
+import {
+  byRegionOrder,
+  latestIsRecord,
+  readThemeColors,
+  regionHasDataset,
+  withBaseline,
+} from '../lib/timeseriesUtils';
 import { MiniChart } from './MiniChart';
 
 const REGION_LABELS: Record<string, string> = {
@@ -90,6 +96,10 @@ export const TrendsGrid = () => {
                 const s = series();
                 return s && s.values.length ? s.values[s.values.length - 1] : null;
               };
+              const isRecord = createMemo(() => {
+                const s = series();
+                return !!s && latestIsRecord(s.values);
+              });
               const lastDate = () => {
                 const s = series();
                 return s && s.dates.length ? s.dates[s.dates.length - 1] : null;
@@ -106,7 +116,11 @@ export const TrendsGrid = () => {
                       {REGION_LABELS[regionId] ?? regionId}
                     </span>
                     <Show when={lastVal() !== null}>
-                      <span class="trends-grid-value">
+                      <span
+                        class="trends-grid-value"
+                        classList={{ 'trends-grid-value--record': isRecord() }}
+                        title={isRecord() ? 'New all-time high' : undefined}
+                      >
                         {formatValue(lastVal()!, datasetKey())}
                       </span>
                     </Show>

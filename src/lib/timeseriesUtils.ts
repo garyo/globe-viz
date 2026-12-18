@@ -112,6 +112,14 @@ export function withBaseline(series: DatasetSeries, baseline: BaselineId): Basel
   return { series: shifted, baseline };
 }
 
+/** Whether the latest value is higher than every earlier one: a new all-time
+ * high for the series, not just a record for its day of year. */
+export function latestIsRecord(values: number[]): boolean {
+  const latest = values.at(-1);
+  if (latest === undefined || !Number.isFinite(latest)) return false;
+  return values.length > 1 && values.slice(0, -1).every((v) => !(v >= latest));
+}
+
 // Regions that carry only one variable; mirrors `variables` in
 // sea-surface-temp-viz/regions.py. A whole-globe SST mean would be mostly
 // masked sea ice near the poles, so "world" exists for air temp only.
